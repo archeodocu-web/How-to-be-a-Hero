@@ -1,5 +1,7 @@
 # How to Be a Hero - FoundryVTT Game System  (ladet die Zip runter da is das aktuellste drin)
 
+Wichtig!!!!!!!!!!!!!!!!!!!! Entpackt die UI Zip im Ordner selber diese nervigen 100 upload Regel ist verrückt!!!!
+
 **"How to Be a Hero"** is an intuitive and flexible tabletop RPG system designed for both beginners and experienced players. It provides a streamlined yet adaptable framework, allowing for endless creativity and storytelling.  
 
 📖 **Learn More:** [Official Wiki](https://howtobeahero.de/index.php/Hauptseite/en)  
