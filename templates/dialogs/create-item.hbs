@@ -1,5 +1,21 @@
-<form class="htbah-create-item" data-action="submit">
+<form class="htbah-create-item">
+  <div class="form-group">
+    <label for="item-name">{{localize "Name"}}</label>
+    <input type="text" id="item-name" name="name" value="{{defaultName}}" placeholder="{{#if showItemPicker}}{{localize 'HTBAH.QoL.Example'}}{{else}}{{localize 'Name'}}{{/if}}" autofocus>
+  </div>
   {{#if showItemPicker}}
+  <div class="q-choice"><strong data-selected-label></strong><button type="button" data-auto-icon>{{localize "HTBAH.QoL.Auto"}}</button></div>
+  <div class="q-presets" aria-label="{{localize 'HTBAH.QoL.Quick'}}">
+    {{#each presets}}
+      <button type="button" data-preset="{{slug}}">
+        {{#if inventoryIcon}}<img class="htbah-inventory-symbol" src="{{inventoryIcon.src}}" alt="">
+        {{else if fontGlyph}}<span class="htbah-font-icon htbah-font-icon--{{fontGlyph}}" aria-hidden="true"></span>
+        {{else}}<img src="{{path}}" alt="">{{/if}}
+        {{label}}
+      </button>
+    {{/each}}
+  </div>
+  <details><summary>{{localize "HTBAH.QoL.More"}}</summary>
   <div class="htbah-create-categories">
     <h3>{{localize "HTBAH.CreateItemPrompt"}}</h3>
     <div class="htbah-create-category-grid">
@@ -20,7 +36,9 @@
         <div class="htbah-icon-grid">
           {{#each icons}}
           <button type="button" class="htbah-icon-choice" data-icon-type="{{type}}" data-icon-path="{{path}}" data-icon-name="{{name}}" data-icon-group-label="{{../label}}" title="{{name}}" aria-label="{{name}}" aria-pressed="false">
-            {{#if fontGlyph}}
+            {{#if inventoryIcon}}
+            <img class="htbah-inventory-symbol" src="{{inventoryIcon.src}}" alt="" loading="lazy">
+            {{else if fontGlyph}}
             <span class="htbah-font-icon htbah-create-item-font-icon htbah-font-icon--{{fontGlyph}}" aria-hidden="true"></span>
             {{else}}
             <img src="{{path}}" alt="" loading="lazy">
@@ -33,12 +51,9 @@
       {{/each}}
     </div>
   </div>
+    <p data-no-icons hidden>{{localize "HTBAH.QoL.NoIcons"}}</p>
+  </details>
   {{/if}}
-
-  <div class="form-group">
-    <label for="item-name">{{localize "Name"}}</label>
-    <input type="text" id="item-name" name="name" value="{{defaultName}}" placeholder="{{localize 'Name'}}" autofocus>
-  </div>
   <footer class="form-footer flexrow">
     <button type="submit" class="default"><i class="fas fa-check"></i> {{localize "Confirm"}}</button>
     <button type="button" data-action="cancel"><i class="fas fa-times"></i> {{localize "Cancel"}}</button>

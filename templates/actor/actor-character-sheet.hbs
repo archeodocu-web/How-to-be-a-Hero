@@ -15,6 +15,12 @@
       {{else}}
       <div class="document-name">{{ actor.name }}</div>
       {{/if}}
+      <div class="q-vitals">
+        <span>{{localize "HTBAH.QoL.HP"}} <b>{{system.attributes.health.value}}/{{system.attributes.health.max}}</b></span>
+        {{#if showManaBar}}<span>MP <b>{{system.attributes.mana.value}}/{{system.attributes.mana.max}}</b></span>{{/if}}
+        <span>{{localize "HTBAH.QoL.AP"}} <b>{{armorData.total}}</b></span>
+        {{#if activeCount}}<button type="button" data-show-effects title="{{localize 'HTBAH.QoL.Active'}} · {{activeNames}}"><span class="htbah-font-icon htbah-font-icon--bolt"></span>{{activeCount}}</button>{{/if}}
+      </div>
     </div>
 
     {{!-- Center Column - Box --}}

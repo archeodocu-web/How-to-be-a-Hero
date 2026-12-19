@@ -49,6 +49,9 @@
               {{#if ability.system.description}}<p>{{{ability.system.description}}}</p>{{/if}}
               <div class="magic-ability-card__meta">
                 <span>{{localize "HTBAH.Magic.ManaCostShort"}}: {{ability.system.manaCost}}</span>
+                {{#if ability.system.manaCost}}
+                <span class="q-budget {{#if ability.ctx.manaShort}}short{{/if}}">{{#if ability.ctx.manaShort}}{{localize "HTBAH.QoL.Missing"}}{{else}}{{localize "HTBAH.QoL.After"}}{{/if}} {{ability.ctx.manaAfter}} MP</span>
+                {{/if}}
                 {{#if ability.system.rollable}}<span>{{localize "HTBAH.Magic.Rollable"}}</span>{{/if}}
                 {{#if (eq ability.system.effectType "armor")}}<span>+{{ability.system.effectValue}} {{localize "HTBAH.ArmorClass"}}</span>{{/if}}
                 {{#if ability.system.durationRounds}}<span>{{ability.system.durationRounds}} {{localize "HTBAH.Magic.Rounds"}}</span>{{/if}}

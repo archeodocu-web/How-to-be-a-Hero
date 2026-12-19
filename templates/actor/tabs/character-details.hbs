@@ -58,7 +58,7 @@
                 </div>
                 <div class="spacer-column flex1">
                 </div>
-                <div class="eureka-column flex1 {{#unless @root.showEureka}}eureka-hidden{{/unless}}">
+                <div data-caption="{{localize 'HTBAH.Eureka'}}" class="eureka-column flex1 {{#unless @root.showEureka}}eureka-hidden{{/unless}}">
                     {{#if @root.showEureka}}
                     {{#if (eq actor.type "character")}}
                     <div class="eureka-value flex1" title="{{localize "HTBAH.EurekaCurrentTooltip"}}">
@@ -104,6 +104,11 @@
     </div>
 {{/inline}}
 
+<div class="q-search">
+  <input type="search" data-skill-search aria-label="{{localize 'HTBAH.QoL.SkillSearch'}}" placeholder="{{localize 'HTBAH.QoL.SkillSearch'}}">
+  <span data-match-count aria-live="polite"></span>
+  <small>{{localize "HTBAH.QoL.SkillHint"}}</small>
+</div>
 <div class="skillSets-container flexrow">
     <div class="center flex1">
         {{> skillSet-category title="action" skillSet=skillSets.action items=skillSets.action.abilities}}

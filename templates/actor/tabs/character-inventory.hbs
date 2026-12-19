@@ -38,7 +38,9 @@
                         <div class="item-name item-action item-tooltip {{ ctx.rollableClass }}" role="button"
                              data-action="itemAction" data-sub-action="roll" data-item-id="{{_id}}"
                              aria-label="{{name}}">
-                            {{#if fontGlyph}}
+                            {{#if inventoryIcon}}
+                            <img class="item-image {{#if inventoryIcon.builtIn}}htbah-inventory-symbol{{else}}gold-icon htbah-inventory-art{{/if}}" src="{{inventoryIcon.src}}" alt="{{name}}">
+                            {{else if fontGlyph}}
                             <span class="htbah-font-icon item-font-icon htbah-font-icon--{{fontGlyph}}" role="img" aria-label="{{name}}" title="{{name}}"></span>
                             {{else}}
                             <img class="item-image gold-icon {{#if system.icon}}item-svg-image{{/if}}"
@@ -46,6 +48,7 @@
                             {{/if}}
                             <div class="name name-stacked">
                                 <span class="title">{{name}}</span>
+                                {{#if ctx.category}}<span class="subtitle">{{ctx.category}}</span>{{/if}}
                                 {{#if ctx.subtitle}}
                                 <span class="subtitle">{{{ctx.subtitle}}}</span>
                                 {{/if}}

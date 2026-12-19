@@ -20,11 +20,19 @@
     <small class="hint">{{localize "HTBAH.RollDialog.BonusHint"}}</small>
   </div>
   
+  <div class="q-bonus">
+    <button type="button" data-step-bonus="-10">−10</button>
+    <button type="button" data-step-bonus="-5">−5</button>
+    <button type="button" data-step-bonus="0" title="{{localize 'HTBAH.QoL.Reset'}}">0</button>
+    <button type="button" data-step-bonus="5">+5</button>
+    <button type="button" data-step-bonus="10">+10</button>
+  </div>
   <div class="final-formula">
     <label>{{localize "HTBAH.RollDialog.FinalRoll"}}:</label>
     <span class="result-formula">{{finalFormula}}</span>
   </div>
 
+  <small data-critical-range hidden aria-live="polite"></small>
   <footer class="dialog-buttons">
     <button type="submit" class="dialog-button roll default" data-action="roll">
       <i class="fas fa-dice-d20"></i>

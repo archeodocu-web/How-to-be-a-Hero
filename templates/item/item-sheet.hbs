@@ -7,8 +7,8 @@
       <span class="htbah-font-icon htbah-item-sheet-preview htbah-font-icon--{{#if selectedIconGlyph}}{{selectedIconGlyph}}{{else}}bag{{/if}}"
             data-item-icon-font-preview role="img" aria-label="{{document.name}}"
             {{#unless selectedIconGlyph}}hidden{{/unless}}></span>
-      <img class="profile-img" data-item-icon-preview
-           src="{{#if system.icon}}{{system.icon}}{{else}}{{document.img}}{{/if}}" alt="{{document.name}}"
+      <img class="profile-img {{#if selectedInventoryIcon}}{{#if selectedInventoryIcon.builtIn}}htbah-inventory-symbol{{else}}htbah-inventory-art{{/if}}{{/if}}" data-item-icon-preview
+           src="{{#if selectedInventoryIcon}}{{selectedInventoryIcon.src}}{{else if system.icon}}{{system.icon}}{{else}}{{document.img}}{{/if}}" alt="{{document.name}}"
            {{#if selectedIconGlyph}}hidden{{/if}} />
     </button>
     <div class="header-fields">
