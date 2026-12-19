@@ -1,5 +1,5 @@
 import { SYSTEM_ID } from "./config.mjs";
-import { classifyAbilityOutcome, renderAbilityOutcome } from "./roll-outcomes.mjs";
+import { percentileTotal, classifyAbilityOutcome, renderAbilityOutcome } from "./roll-outcomes.mjs";
 
 let activeDamageMenu = null;
 const messageListenerControllers = new WeakMap();
@@ -83,7 +83,8 @@ async function spendEurekaAndReroll(message, data) {
       : "1d100";
     const roll = new Roll(formula);
     await roll.evaluate();
-    const outcome = classifyAbilityOutcome(roll.total, currentData.targetValue);
+    const total = percentileTotal(roll.total, formula);
+    const outcome = classifyAbilityOutcome(total, currentData.targetValue, { isSkillSet: currentData.isSkillSet, formula });
     const checkLabels = {
       action: game.i18n.localize("HTBAH.ActionCheck"),
       knowledge: game.i18n.localize("HTBAH.KnowledgeCheck"),
@@ -99,7 +100,7 @@ async function spendEurekaAndReroll(message, data) {
     const content = `
       <div class="htbah-ability-roll htbah-eureka-reroll" style="text-align:center;">
         <div class="roll-header">${itemName} (${checkLabels[currentData.skillSet]}) – ${game.i18n.localize("HTBAH.EurekaRerollResult")}</div>
-        <h3 class="roll-result"><i class="fas fa-dice-d20 ${outcome === "critical-failure" ? "htbah-dice-critical-failure" : ""}"></i> ${roll.total} vs. ${targetDisplay}</h3>
+        <h3 class="roll-result"><i class="fas fa-dice-d20 ${outcome === "critical-failure" ? "htbah-dice-critical-failure" : ""}"></i> ${total} vs. ${targetDisplay}</h3>
         <div>${resultMarkup}</div>
       </div>`;
 

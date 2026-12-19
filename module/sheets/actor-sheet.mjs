@@ -1,7 +1,8 @@
 import { HowToBeAHeroActor } from '../documents/actor.mjs';
 import { HowToBeAHeroDragDropHandler } from '../helpers/drag-drop-handler.mjs';
 import { initializeCustomElements } from '../components/_module.mjs';
-import { ITEM_ICON_CATALOG, getItemFontGlyph, getItemIconGroups } from '../helpers/item-icons.mjs';
+import { quickItems, bindItemPicker, bindSkillSearch } from "../helpers/sheet-tools.mjs";
+import { ITEM_ICON_CATALOG, getItemFontGlyph, getItemIconGroups, getInventoryIcon } from '../helpers/item-icons.mjs';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -104,12 +105,14 @@ class NameInputDialog extends foundry.applications.api.HandlebarsApplicationMixi
     return {
       defaultName: this.defaultName,
       showItemPicker: this.itemPicker,
+      presets: quickItems(game.i18n.lang).map(icon => ({ ...icon, fontGlyph: getItemFontGlyph(icon.path, icon.type), inventoryIcon: getInventoryIcon(icon.path, icon.type) })),
       iconGroups: getItemIconGroups().map(group => ({
         ...group,
         label: game.i18n.localize(group.labelKey),
         icons: group.icons.map(icon => ({
           ...icon,
-          fontGlyph: getItemFontGlyph(icon.path, icon.type)
+          fontGlyph: getItemFontGlyph(icon.path, icon.type),
+          inventoryIcon: getInventoryIcon(icon.path, icon.type)
         }))
       })),
       categories: [
@@ -129,43 +132,9 @@ class NameInputDialog extends foundry.applications.api.HandlebarsApplicationMixi
     const nameInput = this.element.querySelector('input[name="name"]');
     if (nameInput) { nameInput.focus(); nameInput.select(); }
 
-    const categoryButtons = this.element.querySelectorAll('[data-item-type]');
-    const iconButtons = this.element.querySelectorAll('[data-icon-path]');
-    const iconGroupSections = this.element.querySelectorAll('[data-icon-group]');
-    const iconSearch = this.element.querySelector('[data-create-icon-search]');
-    const updateSelection = () => {
-      const query = (iconSearch?.value || '').trim().toLocaleLowerCase(game.i18n.lang || undefined);
-      categoryButtons.forEach(button => button.classList.toggle("active", button.dataset.itemType === this.selectedType));
-      iconButtons.forEach(button => {
-        const name = (button.dataset.iconName || button.getAttribute('aria-label') || '').toLocaleLowerCase(game.i18n.lang || undefined);
-        const groupLabel = (button.dataset.iconGroupLabel || '').toLocaleLowerCase(game.i18n.lang || undefined);
-        const typeMatches = button.dataset.iconType === this.selectedType;
-        const searchMatches = !query || name.includes(query) || groupLabel.includes(query);
-        button.hidden = !(typeMatches && searchMatches);
-        button.classList.toggle("selected", button.dataset.iconPath === this.selectedIcon);
-        button.setAttribute("aria-pressed", String(button.dataset.iconPath === this.selectedIcon));
-      });
-      iconGroupSections.forEach(section => {
-        section.hidden = ![...section.querySelectorAll('[data-icon-path]')].some(button => !button.hidden);
-      });
-    };
-    categoryButtons.forEach(button => button.addEventListener("click", () => {
-      this.selectedType = button.dataset.itemType;
-      if (iconSearch) iconSearch.value = "";
-      const firstIcon = getItemIconGroups(this.selectedType).flatMap(group => group.icons)[0];
-      this.selectedIcon = firstIcon?.path ?? "";
-      const nameInput = this.element.querySelector('input[name="name"]');
-      if (this.selectedType === "container" && nameInput && !nameInput.value.trim()) {
-        nameInput.value = game.i18n.localize("HTBAH.DefaultContainerName");
-      }
-      updateSelection();
-    }));
-    iconButtons.forEach(button => button.addEventListener("click", () => {
-      this.selectedIcon = button.dataset.iconPath;
-      updateSelection();
-    }));
-    iconSearch?.addEventListener("input", updateSelection);
-    updateSelection();
+    const form = this.element.querySelector("form.htbah-create-item");
+    form.addEventListener("submit", event => this._onSubmit(event));
+    if (this.itemPicker) bindItemPicker(form, this, game.i18n.lang);
   }
 
   _onCancel() { this.close(); }
@@ -307,7 +276,10 @@ export class HowToBeAHeroActorSheet extends HandlebarsApplicationMixin(foundry.a
     }
 
     context.skillSets = this.document.skillSetData || {};
-
+    const active = [...(context.effects?.temporary?.effects ?? []), ...(context.effects?.passive?.effects ?? [])]
+      .filter(effect => !effect.isSuppressed);
+    context.activeCount = active.length;
+    context.activeNames = active.map(effect => effect.name).join(" · ");
     return context;
   }
 
@@ -327,6 +299,13 @@ export class HowToBeAHeroActorSheet extends HandlebarsApplicationMixin(foundry.a
       
       // Setup tab handling using simple click events
       this._setupTabHandling();
+      bindSkillSearch(this.element, this);
+      this.element.querySelector("[data-show-effects]")?.addEventListener("click", async () => {
+        if (this._compactMode) {
+          this._activeTab = "effects";
+          await this._onToggleCompactMode(null, this.element.querySelector(".htbah-view-switch"));
+        } else this._activateTab("effects");
+      });
 
       // Item updates rerender the actor sheet. Keep the currently opened
       // Koffer visible so players can move several items without reopening it.
@@ -688,14 +667,17 @@ export class HowToBeAHeroActorSheet extends HandlebarsApplicationMixin(foundry.a
     editToggle.addEventListener("change", (event) => this._onChangeSheetMode(event, editToggle));
     editToggle.addEventListener("dblclick", event => event.stopPropagation());
 
-    // Create compact mode toggle
-    const compactToggle = document.createElement("slide-toggle");
-    compactToggle.checked = this._compactMode;
-    compactToggle.classList.add("compact-slider");
-    const compactLabel = game.i18n.localize(`HTBAH.CompactMode${this._compactMode ? "On" : "Off"}`);
-    compactToggle.dataset.tooltip = compactLabel;
-    compactToggle.setAttribute("aria-label", compactLabel);
-    compactToggle.addEventListener("change", (event) => this._onToggleCompactMode(event, compactToggle));
+    const compactToggle = document.createElement("button");
+    compactToggle.type = "button";
+    compactToggle.className = "htbah-view-switch";
+    for (const key of ["Board", "Combat"]) {
+      const part = document.createElement("span");
+      part.textContent = game.i18n.localize("HTBAH.QoL." + key);
+      compactToggle.append(part);
+    }
+    compactToggle.setAttribute("aria-pressed", String(this._compactMode));
+    compactToggle.setAttribute("aria-label", game.i18n.localize("HTBAH.QoL.Combat"));
+    compactToggle.addEventListener("click", event => this._onToggleCompactMode(event, compactToggle));
     compactToggle.addEventListener("dblclick", event => event.stopPropagation());
 
     // Add both toggles to header in correct order (edit/play first, then compact/combat)
@@ -885,6 +867,7 @@ export class HowToBeAHeroActorSheet extends HandlebarsApplicationMixin(foundry.a
       // A catalog icon is rendered with the bundled WOFF2 font in the sheet.
       // The persisted SVG path remains untouched for backward compatibility.
       item.fontGlyph = getItemFontGlyph(item.system?.icon || item.img, item.type);
+      item.inventoryIcon = getInventoryIcon(item.system?.icon || item.img, item.type);
       item.ctx = this._prepareItemContext(item);
     }
 
@@ -980,6 +963,13 @@ export class HowToBeAHeroActorSheet extends HandlebarsApplicationMixin(foundry.a
 
     // Prepare subtitle for display
     ctx.subtitle = this._getItemSubtitle(item);
+    const preset = quickItems(game.i18n.lang).find(p => p.path === item.system.icon && p.type === item.type);
+    if (!ctx.subtitle && preset && preset.label.toLowerCase() !== item.name.toLowerCase()) ctx.category = preset.label;
+    if (item.type === "magic") {
+      const remaining = Number(this.document.system.attributes.mana?.value || 0) - Number(item.system.manaCost || 0);
+      ctx.manaAfter = Math.abs(remaining);
+      ctx.manaShort = remaining < 0;
+    }
 
     return ctx;
   }
@@ -1087,7 +1077,7 @@ export class HowToBeAHeroActorSheet extends HandlebarsApplicationMixin(foundry.a
       case 'weapon':
         return `${item.system.formula}`;
       case 'armor':
-        return `Armor: ${item.system.armor}`;
+        return `${game.i18n.localize("HTBAH.ArmorClass")}: ${item.system.armor}`;
       case 'tool':
       case 'consumable':
       case 'item':
@@ -1115,7 +1105,7 @@ export class HowToBeAHeroActorSheet extends HandlebarsApplicationMixin(foundry.a
       // Skip inputs that shouldn't auto-save (like search fields)
       if (input.name && (input.name.startsWith('system.') || input.name === 'name')) {
         input.addEventListener('change', this._onFormInput.bind(this));
-        input.addEventListener('blur', this._onFormInput.bind(this)); // Also save on blur
+
       }
     });
   }
@@ -1246,7 +1236,8 @@ export class HowToBeAHeroActorSheet extends HandlebarsApplicationMixin(foundry.a
    * Handle compact mode toggle
    */
   async _onToggleCompactMode(event, target) {
-    this._compactMode = target.checked;
+    this._compactMode = !this._compactMode;
+    target?.setAttribute("aria-pressed", String(this._compactMode));
 
     // Save preference
     const key = `character${this.document.limited ? ":limited" : ""}`;
@@ -1257,8 +1248,7 @@ export class HowToBeAHeroActorSheet extends HandlebarsApplicationMixin(foundry.a
 
     // Update tooltip
     const label = game.i18n.localize(`HTBAH.CompactMode${this._compactMode ? "On" : "Off"}`);
-    target.dataset.tooltip = label;
-    target.setAttribute("aria-label", label);
+    if (target) target.dataset.tooltip = label;
 
     // Re-render to update template
     this.render();
@@ -1793,6 +1783,7 @@ export class HowToBeAHeroActorSheet extends HandlebarsApplicationMixin(foundry.a
    */
   _onResize(event) {
     super._onResize(event);
+    if (this._compactMode) return;
     const { width, height } = this.position;
     const key = `character${this.document.limited ? ":limited" : ""}`;
     game.user.setFlag("how-to-be-a-hero", `sheetPrefs.${key}`, { width, height });

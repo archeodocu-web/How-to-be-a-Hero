@@ -1,3 +1,12 @@
+## v1.1.51
+- Appearance and biography fill the remaining height of the biography tab side by side.
+- When the character window is narrow, the fields stack and share the available height; very short windows scroll within the tab. Long text scrolls within each field.
+
+## v1.1.50
+- Added 177 distinct, white, high-contrast vector assets for the physical inventory catalog, including stored legacy selections.
+- Display the new symbols in the inventory, container contents, item creation gallery and item symbol picker; preserve existing icon paths and custom artwork.
+- Keep magic, skill, combat, and other interface icons on their original rendering path.
+
 ## v1.1.48
 - Split weapon activation from armor equipping: a sword control selects the active weapon and shows it in the header; the shield control continues to update armor equipment values.
 - Keep equip controls visible to Actor owners in both play and edit modes, alongside the edit/delete controls in edit mode.

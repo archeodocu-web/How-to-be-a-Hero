@@ -8395,29 +8395,48 @@ dialog.htbah-move-item-dialog {
   flex: 0 0 26px;
 }
 
-/* Biography: content stays inside bounded, scrollable panels when the text grows. */
+/* Biography: the two cards share one flexible row under the characteristics.
+   The tab itself is the width reference, so resizing the Foundry window
+   (rather than the browser viewport) also switches the layout when needed. */
+.how-to-be-a-hero.sheet.actor.character .tab.biography {
+  container: htbah-biography-panel / inline-size;
+}
 .how-to-be-a-hero.sheet.actor.character .tab.biography .biography {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto minmax(115px, .8fr) minmax(165px, 1fr);
+  grid-template-rows: auto minmax(120px, 1fr);
   gap: 9px;
   width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
-  overflow: auto;
+  padding-bottom: 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
   align-content: stretch;
+  align-items: stretch;
 }
 .how-to-be-a-hero.sheet.actor.character .tab.biography .biography > .top {
   grid-column: 1 / -1;
+  grid-row: 1;
   min-width: 0;
+}
+.how-to-be-a-hero.sheet.actor.character .tab.biography .biography > .middle {
+  grid-column: 1;
+  grid-row: 2;
+}
+.how-to-be-a-hero.sheet.actor.character .tab.biography .biography > .bottom {
+  grid-column: 2;
+  grid-row: 2;
 }
 .how-to-be-a-hero.sheet.actor.character .tab.biography .biography > :is(.middle, .bottom) {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  height: 100%;
+  height: auto;
+  align-self: stretch;
+  margin: 0;
   overflow: hidden;
 }
 .how-to-be-a-hero.sheet.actor.character .tab.biography .biography > :is(.middle, .bottom) > h3 {
@@ -8442,17 +8461,19 @@ dialog.htbah-move-item-dialog {
   white-space: pre-wrap;
   font-size: 14px;
   line-height: 1.5;
-  resize: vertical;
+  resize: none;
 }
-@container (max-width: 700px) {
+.how-to-be-a-hero.sheet.actor.character .tab.biography .characteristics {
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+@container htbah-biography-panel (max-width: 480px) {
   .how-to-be-a-hero.sheet.actor.character .tab.biography .biography {
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: auto minmax(115px, .8fr) minmax(165px, 1fr) !important;
-    height: 100%;
-    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto repeat(2, minmax(120px, 1fr));
   }
-  .how-to-be-a-hero.sheet.actor.character .tab.biography .biography > .top {
+  .how-to-be-a-hero.sheet.actor.character .tab.biography .biography > .bottom {
     grid-column: 1;
+    grid-row: 3;
   }
 }
 
@@ -9137,4 +9158,264 @@ dialog.htbah-move-item-dialog {
   color: #f4dfb2;
   outline: none;
   box-shadow: 0 0 5px rgba(225, 194, 138, .42);
+}
+
+/* 1.1.49 — controls relative to the sheet, not the browser viewport */
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-left { padding: 28px 14px 5px; gap:9px; }
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-left .document-name {
+  font: bold clamp(22px, 2.85cqw, 39px)/1.08 Georgia,serif;letter-spacing:.02em;
+  max-width:100%; overflow-wrap:anywhere; max-height:2.2em; overflow:hidden;
+}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-center { padding:31px 14px 9px 0; }
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-center .center-box {
+  height:118px; padding:7px 3px; border-radius:7px;
+  grid-template-columns:minmax(85px,.75fr) 1.24fr 1.15fr 1fr;
+  background:linear-gradient(115deg,#291f26f5,#502732ef); border-color:#967951;
+}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-stat-column {
+  padding:0 6px; gap:4px; border-color:#a887574f; align-items:stretch;
+}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-stat-column .stat-header {
+  font:700 clamp(11px,1.05cqw,14px)/20px system-ui; letter-spacing:.065em;
+  color:#efd3a4!important; border:0; padding:0; margin:0;
+}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-stat-column .stat-content {
+  display:grid!important;grid-template-columns: minmax(0,1fr);place-items:center;
+  height:76px; min-height:0; padding:0!important;
+}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-stat-column[data-slot] .stat-content :is(.header-item,.drop) {
+  position:relative; inset:auto; display:flex!important; flex-flow:column nowrap!important;
+  justify-content:center!important;align-items:center!important; gap:3px;
+  height:76px!important; max-height:76px!important; min-height:0!important;
+  padding:4px 5px!important; width:100%; margin:0; border:1px solid #caab7652;
+  background:#1f18219e!important; color:#fff1dc!important; text-align:center;
+}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-stat-column[data-slot] .stat-content .drop {
+  border-style:dashed;font:12px/1.2 system-ui; opacity:.87;
+}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-stat-column[data-slot] .stat-content .header-item .header-slot-name {
+  flex:0 0 auto!important; font:600 clamp(12px,1.12cqw,16px)/1.18 system-ui!important;
+  width:100%;max-width:100%;max-height:2.36em; -webkit-line-clamp:2;
+  color:#fff1dc!important; letter-spacing:0; text-align:center; margin:0; padding:0;
+}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-stat-column[data-slot="ability"] .stat-content .header-item .header-slot-name {
+  max-height:3.54em; -webkit-line-clamp:3; padding-inline:10px;
+}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-stat-column[data-slot] .stat-content .header-item :is(.header-item-font-icon,img) {
+  position:static!important; margin:0!important; padding:0!important; transform:none!important;
+  width:24px!important;height:24px!important;min-width:24px;min-height:24px;max-width:24px;max-height:24px;
+  flex:0 0 24px;font-size:23px!important;line-height:1;color:#ebcc96!important;
+}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-stat-column[data-slot] .stat-content .header-item .item-remove {
+  position:absolute!important;inset:2px auto auto 2px; padding:1px; margin:0; width:16px; height:16px; z-index:6;
+}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-stat-column[data-slot] .stat-content .header-item.rollable::after {
+  inset:3px 3px auto auto!important; transform:none!important; width:15px!important;height:16px!important;
+  margin:0!important; pointer-events:none; background-size:contain!important;
+}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-stat-column[data-slot] .stat-content .header-item.rollable:hover {
+  border-color:#e2bf86; background:#603344!important;
+}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-slot-value {color:#ebcc96!important}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-stat-column .initiative-die-button {
+  min-height:0!important; min-width:0!important; width:60px!important;height:68px!important;margin:0;padding:0;
+}
+.how-to-be-a-hero .q-vitals {display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:600 12px/1.15 system-ui;font-variant-numeric:tabular-nums}
+.how-to-be-a-hero .q-vitals > :is(span,button) {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;
+  padding:0 7px; background:#16171beb;color:#dabb85!important; border:1px solid #b7986044;border-radius:4px;width:auto;
+}
+.how-to-be-a-hero .q-vitals b {color:#fff3dc!important}
+.how-to-be-a-hero .q-vitals button {cursor:pointer;font:inherit;}
+.how-to-be-a-hero .q-vitals .htbah-font-icon {width:13px;flex:0 0 13px}
+.how-to-be-a-hero.sheet.actor.character .window-header button.htbah-view-switch {
+  display:inline-flex;flex:none;width:auto;height:24px;min-height:0;align-items:center;gap:0;
+  background:#19161bf2;border:1px solid #ba9961a8;padding:1px;border-radius:5px;
+  font:600 12px/20px system-ui; cursor:pointer; color:#e4cfaf;
+}
+.htbah-view-switch span {padding:0 11px; border-radius:3px;pointer-events:none}
+.htbah-view-switch[aria-pressed=false] span:first-child,.htbah-view-switch[aria-pressed=true] span:last-child {color:#201917;background:#e4c38f}
+.how-to-be-a-hero.sheet.actor.character.compact .compact-skillset-control .compact-skillset-button {font:700 13px/1.1 system-ui;letter-spacing:.04em}
+.how-to-be-a-hero .q-search {display:flex; align-items:center; gap:10px; height:38px;flex:0 0 38px; margin-bottom:8px}
+.how-to-be-a-hero .q-search input {width:min(48%,320px);height:32px; border:1px solid #ae916777;border-radius:5px; padding:0 10px; font:14px system-ui}
+.how-to-be-a-hero .q-search :is(span,small){font:12px/1.3 system-ui;opacity:.86}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container {
+  grid-template-columns:repeat(3,minmax(0,1fr))!important; min-width:0!important; width:100%;
+  min-height:230px; height:calc(100% - 46px); flex:1 1 auto;
+}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container > div {container-type:inline-size}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container .skillSet-category {grid-template-rows:62px minmax(0,1fr)!important}
+.skillSets-container .center {--q-tone:#e9b880}
+.skillSets-container .left {--q-tone:#94c8ed}
+.skillSets-container .right {--q-tone:#dab1e5}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container .skillSet-category > filigree-box.skillSets.header,
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container .skillSet-category > filigree-box.skillSets.header > .header-content {
+  height:62px!important;max-height:62px!important;min-height:62px!important;
+  background:linear-gradient(118deg,#2c262c,#211d27)!important;
+  --filigree-border-color:var(--q-tone);--filigree-background-color:#29252c;
+}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container .skillSet-category > filigree-box.skillSets.header > .header-content {
+  grid-template-areas:"label total" "eureka eureka"; grid-template-columns:minmax(0,1fr) 38px!important;
+  grid-template-rows:30px 26px; padding:3px 10px!important;gap:0;
+  border-left:3px solid var(--q-tone);border-radius:5px;
+}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container .skillSet-category > filigree-box.skillSets.header > .header-content > h3 > a.skillSet-check {
+  font:700 clamp(15px,6cqw,19px)/1.2 Georgia,serif!important; color:var(--q-tone)!important;
+  height:30px; gap:7px!important; padding:0 24px 0 0!important; text-transform:none;
+}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container .skillSet-category .skillset-heading-icon {color:var(--q-tone)!important}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container .skillSet-category > filigree-box.skillSets.header .total-column {
+  font:700 18px/1 system-ui;border:0;width:38px!important;max-width:38px!important;color:var(--q-tone)!important
+}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container .skillSet-category > filigree-box.skillSets.header .eureka-column {
+  width:100%!important;max-width:100%!important; grid-template-columns:1fr 29px 8px 22px 18px;
+  color:#f6e8d8!important;
+}
+.how-to-be-a-hero .skillSet-category .eureka-column::before {content:attr(data-caption);text-align:left;font:12px system-ui;color:#dcd0c1}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container .skillSet-category > filigree-box.skillSets.header .eureka-column.eureka-hidden {display:none!important}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container .skillSet-category > filigree-box.skillSets.header > .header-content:has(.eureka-hidden) {grid-template-rows:1fr 0}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container .skillSet-category .skillSet-list > li[hidden],
+.how-to-be-a-hero .htbah-create-item [hidden] {display:none!important}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container .skillSet-category .skillSet-list > .item .item-name h3 {
+  font:600 clamp(13px,5.1cqw,16px)/1.25 system-ui!important;white-space:normal!important;overflow-wrap:anywhere; margin:0;
+}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSet-list > li.item {height:auto!important; min-height:40px!important}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSet-list > li.item .item-spacer {display:none}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSet-list > li.item :is(.item-ability-value,.item-total) {flex:0 0 34px!important; font:700 15px system-ui; text-align:center}
+.how-to-be-a-hero.sheet.actor.character .tab.details .skillSet-list > li.item .ability-value {font:14px system-ui!important;text-align:center;padding:0!important;width:100%}
+.how-to-be-a-hero.sheet.actor.character .tab.inventory .items-section :is(.item,.items-header) > .item-controls {
+  display:flex;align-items:center;justify-content:center;gap:3px;flex:0 0 62px!important;width:62px!important;margin:0;padding:0;
+}
+.how-to-be-a-hero.sheet.actor.character .tab.inventory .items-section:has(.item-edit) :is(.item,.items-header) > .item-controls {flex-basis:108px!important;width:108px!important}
+.how-to-be-a-hero.sheet.actor.character .tab.inventory .inventory-list .htbah-equip-control,
+.how-to-be-a-hero.sheet.actor.character .tab.inventory .inventory-list .htbah-equip-control > :is(i,span) {
+  display:grid!important;place-items:center;position:static!important;transform:none!important;padding:0!important;margin:0!important;line-height:1;
+}
+.how-to-be-a-hero.sheet.actor.character .tab.inventory .inventory-list .htbah-equip-control {width:27px;height:27px; flex:0 0 27px}
+.how-to-be-a-hero.sheet.actor.character .tab.inventory .inventory-list .htbah-equip-control > :is(i,span) {width:18px;height:18px}
+.how-to-be-a-hero.sheet.actor.character .tab.inventory .items-section .name-stacked .title {font:600 14px/1.3 system-ui!important; white-space:normal;overflow-wrap:anywhere}
+.how-to-be-a-hero.sheet.actor.character .tab.inventory .items-section .name-stacked .subtitle {font:12px/1.3 system-ui!important}
+.how-to-be-a-hero.sheet.actor.character .tab.biography .biography :is(.bottom,.middle) :is(p,textarea) {font-size:15px!important; line-height:1.55!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.how-to-be-a-hero .q-budget {background:#d6e8ff;color:#183558!important;border-radius:4px;padding:2px 6px}
+.how-to-be-a-hero .q-budget.short {background:#ffe0dc;color:#812421!important}
+@container (max-width:1030px) {
+  .how-to-be-a-hero.sheet.actor.character .tab.inventory .items-list.inventory-list {grid-template-columns:minmax(0,1fr)!important}
+}
+@container (max-width:830px) {
+  .how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container {grid-template-columns:minmax(0,1fr)!important;height:auto}
+  .how-to-be-a-hero.sheet.actor.character .tab.details .skillSets-container > div {min-height:175px}
+  .how-to-be-a-hero .q-search small {display:none}
+}
+.how-to-be-a-hero .q-bonus {display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:6px 0 12px}
+.how-to-be-a-hero .q-bonus button {height:31px;font:700 14px system-ui;border-radius:4px;background:#312932;color:#ffe9be;border:1px solid #846d54;cursor:pointer}
+.how-to-be-a-hero .q-bonus button:hover {background:#5e3440}
+.how-to-be-a-hero .q-bonus button[data-step-bonus="0"] {background:#e8dcca;color:#382d28}
+.htbah-item-create-dialog .htbah-create-item {gap:10px;max-height:76vh;overflow:auto;padding:5px}
+.htbah-create-item .q-presets,.htbah-create-item .htbah-create-category-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.htbah-create-item .q-presets button,.htbah-create-item .q-choice button {
+  display:flex;align-items:center;justify-content:flex-start;gap:7px;height:45px;padding:0 9px;border-radius:5px;
+  border:1px solid #776353;background:#2c2630;color:#f6e8d8;font:600 13px/1.1 system-ui;white-space:normal;cursor:pointer;
+}
+.htbah-create-item .q-choice {display:flex;align-items:center;justify-content:space-between;font:14px system-ui}
+.htbah-create-item .q-choice button {height:28px;font-size:12px}
+.htbah-create-item .q-presets button.selected,.htbah-create-item .q-presets button:hover {background:#54333a;border-color:#efc888;box-shadow:inset 0 0 0 1px #e1b979}
+.htbah-create-item .q-presets :is(img,.htbah-font-icon) {width:23px;height:23px;flex:0 0 23px;font-size:21px;color:#edcc93}
+.htbah-create-item .q-presets img {filter:invert(1);border:none}
+.htbah-create-item summary {font:600 14px system-ui;cursor:pointer;padding:7px 0}
+.htbah-create-item .htbah-create-icon-groups {max-height:220px}
+.htbah-create-item .htbah-create-category {white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:12px}
+.htbah-create-item .form-footer {position:sticky;bottom:0;z-index:2;background:inherit}
+@media (max-width:540px){.htbah-create-item .q-presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Scope to the outcome, including nested strong tags in the chat log. */
+.htbah-roll-outcome[data-outcome="critical-success"] {--result-bg:#11633f;--result-fg:white}
+.htbah-roll-outcome[data-outcome="critical-failure"] {--result-bg:#a32133;--result-fg:white}
+.htbah-roll-outcome[data-outcome="success"] {--result-bg:#d5f1dd;--result-fg:#114c32}
+.htbah-roll-outcome[data-outcome="failure"] {--result-bg:#ffe2df;--result-fg:#852334}
+:is(#chat,#chat-log,body) .htbah-roll-outcome[data-outcome][class] {
+  display:inline-block; padding:4px 9px; border-radius:4px; font:700 14px/1.25 system-ui;
+  color:var(--result-fg)!important;background:var(--result-bg)!important;text-shadow:none!important;
+}
+:is(#chat,#chat-log,body) .htbah-roll-outcome[data-outcome][class] strong {
+  color:var(--result-fg)!important;background:transparent!important;text-shadow:none!important;
+}
+.htbah-font-icon--item-food::before{content:""!important;display:block;width:100%;height:100%;background:currentColor;mask:url("../ui/icons/svg/items/food.svg") center/contain no-repeat;}
+.htbah-font-icon--item-spectacles::before{content:""!important;display:block;width:100%;height:100%;background:currentColor;mask:url("../ui/icons/svg/items/spectacles.svg") center/contain no-repeat;}
+.htbah-font-icon--item-toolbox::before{content:""!important;display:block;width:100%;height:100%;background:currentColor;mask:url("../ui/icons/svg/items/toolbox.svg") center/contain no-repeat;}
+.htbah-font-icon--item-letter::before{content:""!important;display:block;width:100%;height:100%;background:currentColor;mask:url("../ui/icons/svg/items/letter.svg") center/contain no-repeat;}
+.htbah-font-icon--item-key::before{content:""!important;display:block;width:100%;height:100%;background:currentColor;mask:url("../ui/icons/svg/items/key.svg") center/contain no-repeat;}
+.htbah-font-icon--item-sword::before{content:""!important;display:block;width:100%;height:100%;background:currentColor;mask:url("../ui/icons/svg/items/sword.svg") center/contain no-repeat;}
+.htbah-font-icon--item-shield::before{content:""!important;display:block;width:100%;height:100%;background:currentColor;mask:url("../ui/icons/svg/items/shield.svg") center/contain no-repeat;}
+.htbah-font-icon--item-potion::before{content:""!important;display:block;width:100%;height:100%;background:currentColor;mask:url("../ui/icons/svg/items/potion.svg") center/contain no-repeat;}
+.htbah-font-icon--item-pistol::before{content:""!important;display:block;width:100%;height:100%;background:currentColor;mask:url("../ui/icons/svg/items/pistol.svg") center/contain no-repeat;}
+.htbah-font-icon--item-treasure-chest::before{content:""!important;display:block;width:100%;height:100%;background:currentColor;mask:url("../ui/icons/svg/items/treasure-chest.svg") center/contain no-repeat;}
+.htbah-font-icon--item-medical-kit::before{content:""!important;display:block;width:100%;height:100%;background:currentColor;mask:url("../ui/icons/svg/items/medical-kit.svg") center/contain no-repeat;}
+.htbah-font-icon--item-misc-item::before{content:""!important;display:block;width:100%;height:100%;background:currentColor;mask:url("../ui/icons/svg/items/misc-item.svg") center/contain no-repeat;}
+
+.how-to-be-a-hero.sheet.actor.character {container-type:inline-size}
+.how-to-be-a-hero [data-critical-range] {font:13px/1.45 system-ui;text-align:center;margin:5px auto 12px}
+.how-to-be-a-hero [data-critical-range]:not([hidden]) {display:block}
+.how-to-be-a-hero.sheet.actor.character .sheet-header .header-stat-column[data-slot] .stat-content {padding:0!important}
+
+/* v1.1.50 — high-contrast, scalable artwork for physical inventory items only.
+   These SVGs are self-contained white strokes, so do not invert or tint them. */
+.htbah-inventory-picker .htbah-item-icon-picker__grid .htbah-icon-choice > img.htbah-inventory-symbol,
+.htbah-create-item .htbah-icon-grid .htbah-icon-choice > img.htbah-inventory-symbol {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  max-width: 100%;
+  object-fit: contain;
+  filter: none !important;
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+.htbah-inventory-picker .htbah-item-icon-picker__grid .htbah-icon-choice {
+  min-height: 88px;
+}
+.htbah-create-item .htbah-icon-grid .htbah-icon-choice:has(> .htbah-inventory-symbol) {
+  min-height: 88px;
+}
+.htbah-inventory-picker .htbah-item-icon-picker__group .htbah-item-icon-picker__grid {
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+}
+.htbah-create-item .q-presets button > img.htbah-inventory-symbol {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  object-fit: contain;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  filter: none !important;
+}
+.how-to-be-a-hero .tab.inventory .items-section .item-name > img.htbah-inventory-symbol {
+  display: block;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  box-sizing: border-box;
+  padding: 3px;
+  margin-inline-end: 4px;
+  object-fit: contain;
+  background: #28252c;
+  border: 1px solid #554b48;
+  border-radius: 4px;
+  box-shadow: none;
+  filter: none !important;
+}
+.how-to-be-a-hero .tab.inventory .items-section .item-name > img.htbah-inventory-art {
+  filter: none !important;
+}
+.htbah-item-icon-trigger img.htbah-inventory-symbol,
+.htbah-item-icon-trigger img.htbah-inventory-art {
+  filter: none !important;
+  object-fit: contain;
+}
+.htbah-item-icon-trigger img.htbah-inventory-symbol {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 3px;
 }

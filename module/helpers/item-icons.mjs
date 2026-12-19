@@ -1110,6 +1110,38 @@ export function getItemFontGlyph(iconPath, itemType = "") {
 }
 
 
+// Inventory-only artwork. The original catalogue paths remain the persistent
+// IDs; other parts of the character sheet continue to use their existing font.
+const INVENTORY_TYPES = new Set(["item", "container", "weapon", "armor", "tool", "consumable"]);
+const INVENTORY_SVG_ROOT = "systems/how-to-be-a-hero/ui/icons/svg/inventory/";
+const INVENTORY_PATHS = new Map(ITEM_ICON_CATALOG
+  .filter(icon => INVENTORY_TYPES.has(icon.type))
+  .map(icon => [icon.path, INVENTORY_SVG_ROOT + icon.path.split("/").pop()]));
+const INVENTORY_DISPLAY_PATHS = new Set([...INVENTORY_PATHS.values(), INVENTORY_SVG_ROOT + "suitcase.svg"]);
+const INVENTORY_DEFAULTS = {
+  item: "pouch.svg", container: "suitcase.svg", weapon: "sword.svg",
+  armor: "shield.svg", tool: "wrench.svg", consumable: "potion.svg"
+};
+
+/** Resolve a white inventory symbol without changing stored document data.
+ * Explicit custom artwork is returned untouched; magic and abilities keep
+ * their original display. */
+export function getInventoryIcon(path, type) {
+  if (!INVENTORY_TYPES.has(type)) return null;
+  const raw = typeof path === "string" ? path : "";
+  const clean = raw.split("?")[0].replace(/^\//, "");
+  const builtIn = type === "container" && clean === "systems/how-to-be-a-hero/ui/icons/svg/items/treasure-chest.svg"
+    ? INVENTORY_SVG_ROOT + "suitcase.svg"
+    : INVENTORY_PATHS.get(clean);
+  if (builtIn) return { src: builtIn, builtIn: true };
+  if (INVENTORY_DISPLAY_PATHS.has(clean)) return { src: clean, builtIn: true };
+  if (!clean || ["icons/svg/item-bag.svg", "icons/svg/mystery-man.svg", "icons.svg"].includes(clean)) {
+    return { src: INVENTORY_SVG_ROOT + INVENTORY_DEFAULTS[type], builtIn: true };
+  }
+  return { src: raw, builtIn: false };
+}
+
+
 /**
  * Presentation-only umbrella groups for the item icon pickers.
  * This is separate from the Foundry document type; selecting an icon group

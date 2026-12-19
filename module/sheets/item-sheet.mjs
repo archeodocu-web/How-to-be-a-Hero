@@ -1,5 +1,5 @@
 import { HowToBeAHeroItem } from '../documents/item.mjs';
-import { getItemFontGlyph, getItemIconGroups } from '../helpers/item-icons.mjs';
+import { getItemFontGlyph, getItemIconGroups, getInventoryIcon } from '../helpers/item-icons.mjs';
 import { MAGIC_ICON_CATALOG } from '../helpers/magic-icons.mjs';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -91,7 +91,8 @@ export class HowToBeAHeroItemSheet extends HandlebarsApplicationMixin(foundry.ap
       context.editable = this.isEditable;
       context.iconCatalog = this._getAvailableIcons(item.type).map(icon => ({ ...icon, fontGlyph: getItemFontGlyph(icon.path, icon.type) }));
       context.selectedIcon = item.system?.icon ?? "";
-      context.selectedIconGlyph = getItemFontGlyph(item.system?.icon || item.img, item.type);
+      context.selectedInventoryIcon = getInventoryIcon(item.system?.icon || item.img, item.type);
+      context.selectedIconGlyph = context.selectedInventoryIcon ? "" : getItemFontGlyph(item.system?.icon || item.img, item.type);
 
       // Ensure rollable property exists with proper default for template rendering
       if (this.document.system.rollable === undefined) {
@@ -365,6 +366,7 @@ export class HowToBeAHeroItemSheet extends HandlebarsApplicationMixin(foundry.ap
 
     const dialog = document.createElement("dialog");
     dialog.className = "htbah-item-icon-picker";
+    if (getInventoryIcon("", this.document.type)) dialog.classList.add("htbah-inventory-picker");
     dialog.setAttribute("aria-labelledby", "htbah-item-icon-picker-title");
 
     const panel = document.createElement("div");
@@ -430,8 +432,16 @@ export class HowToBeAHeroItemSheet extends HandlebarsApplicationMixin(foundry.ap
         button.setAttribute("aria-pressed", String(icon.path === selectedPath));
         button.title = icon.name;
 
+        const inventoryIcon = getInventoryIcon(icon.path, icon.type);
         const glyph = getItemFontGlyph(icon.path, icon.type);
-        if (glyph) {
+        if (inventoryIcon) {
+          const image = document.createElement("img");
+          image.className = "htbah-inventory-symbol";
+          image.src = inventoryIcon.src;
+          image.alt = "";
+          image.loading = "lazy";
+          button.append(image);
+        } else if (glyph) {
           const iconPreview = document.createElement("span");
           iconPreview.className = `htbah-font-icon htbah-item-gallery-font-icon htbah-font-icon--${glyph}`;
           iconPreview.setAttribute("aria-hidden", "true");
@@ -488,9 +498,12 @@ export class HowToBeAHeroItemSheet extends HandlebarsApplicationMixin(foundry.ap
     try {
       await this.document.update({ "system.icon": iconPath });
       const previewPath = iconPath || this.document.img;
-      const glyph = getItemFontGlyph(previewPath, this.document.type);
+      const inventoryIcon = getInventoryIcon(previewPath, this.document.type);
+      const glyph = inventoryIcon ? "" : getItemFontGlyph(previewPath, this.document.type);
       this.element.querySelectorAll("[data-item-icon-preview]").forEach(image => {
-        image.src = previewPath;
+        image.src = inventoryIcon?.src ?? previewPath;
+        image.classList.toggle("htbah-inventory-symbol", Boolean(inventoryIcon?.builtIn));
+        image.classList.toggle("htbah-inventory-art", Boolean(inventoryIcon && !inventoryIcon.builtIn));
         image.hidden = Boolean(glyph);
       });
       this.element.querySelectorAll("[data-item-icon-font-preview]").forEach(icon => {
@@ -548,7 +561,12 @@ export class HowToBeAHeroItemSheet extends HandlebarsApplicationMixin(foundry.ap
         callback: async (path) => {
           await this.document.update({ img: path });
           if (!this.document.system?.icon) {
-            this.element.querySelectorAll("[data-item-icon-preview]").forEach(image => { image.src = path; });
+            const inventoryIcon = getInventoryIcon(path, this.document.type);
+            this.element.querySelectorAll("[data-item-icon-preview]").forEach(image => {
+              image.src = inventoryIcon?.src ?? path;
+              image.classList.toggle("htbah-inventory-symbol", Boolean(inventoryIcon?.builtIn));
+              image.classList.toggle("htbah-inventory-art", Boolean(inventoryIcon && !inventoryIcon.builtIn));
+            });
           }
         }
       });

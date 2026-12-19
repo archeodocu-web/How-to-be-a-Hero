@@ -46,7 +46,7 @@ export class HowToBeAHeroActor extends Actor {
       
       // Get eureka data
       const eurekaValue = this.system.attributes.skillSets?.[key]?.eureka ?? 0;
-      const eurekaMax = Math.round(totalValue / 100);
+      const eurekaMax = Math.round(mod / 10);
 
       // Store the calculated values
       this.skillSetTotalValues[key] = totalValue;
@@ -209,6 +209,7 @@ export class HowToBeAHeroActor extends Actor {
     
     // Create a fake ability item for the dialog to work with
     const fakeAbilityItem = {
+      isSkillSet: true,
       name: label,
       type: "ability",
       system: {

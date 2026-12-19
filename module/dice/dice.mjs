@@ -1,5 +1,5 @@
 import { SYSTEM_ID } from "../helpers/config.mjs";
-import { renderAbilityOutcome } from "../helpers/roll-outcomes.mjs";
+import { classifyAbilityOutcome, percentileTotal, renderAbilityOutcome } from "../helpers/roll-outcomes.mjs";
 
 /* -------------------------------------------- */
 /* Dice So Nice integration                    */
@@ -36,19 +36,15 @@ export async function d100Roll({
   await roll.evaluate();
 
   // Apply bonus/malus to target value (bonus increases target, malus decreases)
-  const totalTargetValue = targetValue + bonusValue;
-  const criticalThreshold = Math.floor(totalTargetValue * 0.1);
-  const fumbleThreshold = Math.ceil(100 - (100 - totalTargetValue) * 0.1);
-
-  const total = roll.total;
-
-  roll.isSuccess = total <= totalTargetValue;
-  roll.isCriticalSuccess = total <= criticalThreshold;
-  roll.isCriticalFailure = total >= fumbleThreshold;
+  const totalTargetValue = Number(targetValue) + Number(bonusValue);
+  const rollType = messageData.flags?.[SYSTEM_ID]?.roll?.type || "default";
+  const total = percentileTotal(roll.total, formula);
+  const outcome = classifyAbilityOutcome(total, totalTargetValue, { isSkillSet: rollType === "skillSet", formula });
+  roll.isCriticalSuccess = outcome === "critical-success";
+  roll.isCriticalFailure = outcome === "critical-failure";
+  roll.isSuccess = roll.isCriticalSuccess || outcome === "success";
 
   if (chatMessage) {
-    // Get roll type from flags
-    const rollType = messageData.flags?.[SYSTEM_ID]?.roll?.type || "default";
     const abilityName = messageData.flags?.[SYSTEM_ID]?.roll?.abilityName;
     
     // Define header icons and titles based on roll type
@@ -80,14 +76,8 @@ export async function d100Roll({
 
     const bonusDisplay = bonusValue === 0 ? '' : (bonusValue > 0 ? ` +${bonusValue}` : ` ${bonusValue}`);
     
-    const outcome = roll.isCriticalSuccess ? "critical-success"
-      : roll.isCriticalFailure ? "critical-failure"
-      : roll.isSuccess ? "success"
-      : "failure";
     const resultMessage = renderAbilityOutcome(outcome);
 
-    const totalTargetValue = targetValue + bonusValue;
-    
     // Create a target value display with Foundry tooltip
     let targetDisplay = totalTargetValue.toString();
     if (bonusValue !== 0) {

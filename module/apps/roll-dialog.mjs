@@ -1,5 +1,6 @@
+import { bindBonus } from "../helpers/sheet-tools.mjs";
 import { SYSTEM_ID } from "../helpers/config.mjs";
-import { classifyAbilityOutcome, renderAbilityOutcome } from "../helpers/roll-outcomes.mjs";
+import { criticalRangeText, percentileTotal, classifyAbilityOutcome, renderAbilityOutcome } from "../helpers/roll-outcomes.mjs";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
 const EUREKA_SKILL_SETS = new Set(["action", "knowledge", "social"]);
@@ -84,13 +85,14 @@ export class HowToBeAHeroRollDialog extends HandlebarsApplicationMixin(foundry.a
    */
   _getDifficultyLevel() {
     if (!this.item) return 0;
-    return this.item.system?.total || this.item.system?.value || 0;
+    return this.item.system?.total ?? this.item.system?.value ?? 0;
   }
 
   /** @override */
   async _onRender(context, options) {
     super._onRender(context, options);
     
+    bindBonus(this.element);
     // Focus the bonus input for better UX
     const bonusInput = this.element.querySelector('input[name="bonus"]');
     if (bonusInput) {
@@ -110,6 +112,14 @@ export class HowToBeAHeroRollDialog extends HandlebarsApplicationMixin(foundry.a
     
     // Set initial label based on current bonus value
     this._updateBonusLabel(this.bonus);
+    this._showRanges();
+  }
+
+  _showRanges() {
+    const row = this.element.querySelector("[data-critical-range]");
+    if (!row || this.item?.type !== "ability" || !/^1?[dw]100$/i.test(this.baseFormula.trim())) return;
+    row.hidden = false;
+    row.textContent = criticalRangeText(Number(this._getDifficultyLevel()) + this.bonus, this.item.isSkillSet);
   }
 
   /**
@@ -127,7 +137,7 @@ export class HowToBeAHeroRollDialog extends HandlebarsApplicationMixin(foundry.a
     // For ability rolls, show vs target value
     const difficulty = this._getDifficultyLevel();
     const bonusStr = bonus === 0 ? '' : (bonus > 0 ? ` +${bonus}` : ` ${bonus}`);
-    return `${this.baseFormula} vs [${difficulty}${bonusStr}]`;
+    return `${this.baseFormula} vs ${Number(difficulty) + bonus}${bonus ? " (" + difficulty + bonusStr + ")" : ""}`;
   }
 
   /**
@@ -160,6 +170,7 @@ export class HowToBeAHeroRollDialog extends HandlebarsApplicationMixin(foundry.a
       
       // Update the label based on bonus/malus
       this._updateBonusLabel(newBonus);
+      this._showRanges();
     }
   }
 
@@ -214,6 +225,8 @@ export class HowToBeAHeroRollDialog extends HandlebarsApplicationMixin(foundry.a
   async _onRoll(event, target) {
     event.preventDefault();
     
+    if (this._rolling) return;
+    this._rolling = true;
     // Ensure we have the latest bonus value from the input
     const bonusInput = this.element.querySelector('input[name="bonus"]');
     if (bonusInput) {
@@ -256,15 +269,16 @@ export class HowToBeAHeroRollDialog extends HandlebarsApplicationMixin(foundry.a
         const skillSet = String(this.skillSetId ?? this.item?.system?.skillSet ?? "").trim().toLowerCase();
         const validActor = actor?.type === "character" && typeof actor.uuid === "string";
         if (validActor && EUREKA_SKILL_SETS.has(skillSet)) {
-          const baseTargetValue = this.item.system?.total || this.item.system?.value || 100;
+          const baseTargetValue = this.item.system?.total ?? this.item.system?.value ?? 100;
           const targetValue = Number(baseTargetValue) + Number(this.bonus || 0);
-          const outcome = classifyAbilityOutcome(roll.total, targetValue);
+          const outcome = classifyAbilityOutcome(roll.total, targetValue, { isSkillSet: this.item.isSkillSet, formula: rollFormula });
           if (outcome === "failure") {
             flags[SYSTEM_ID] ??= {};
             flags[SYSTEM_ID].eurekaReroll = {
               actorUuid: actor.uuid,
               skillSet,
               itemName: this.item.name || game.i18n.localize("HTBAH.Check"),
+              isSkillSet: this.item.isSkillSet === true,
               formula: this.baseFormula || "1d100",
               targetValue,
               bonus: Number(this.bonus || 0),
@@ -294,6 +308,7 @@ export class HowToBeAHeroRollDialog extends HandlebarsApplicationMixin(foundry.a
       if (this.#resolve) this.#resolve(roll);
       this.close();
     } catch (error) {
+      this._rolling = false;
       console.error("HowToBeAHero | Error rolling item:", error);
       ui.notifications.error(game.i18n.localize("HTBAH.RollDialog.ErrorRolling"));
       if (this.#reject) this.#reject(error);
@@ -335,7 +350,7 @@ export class HowToBeAHeroRollDialog extends HandlebarsApplicationMixin(foundry.a
    * Create customized chat message based on item type
    */
   static async _createChatMessage(item, roll, finalFormula, bonus, isParry = false, magicUseData = null) {
-    const rollTotal = roll.total;
+    const rollTotal = item?.type === "ability" ? percentileTotal(roll.total, finalFormula) : roll.total;
 
     if (item?.type === "magic") return this._createMagicChatMessage(item, roll, rollTotal, bonus, magicUseData);
     
@@ -361,17 +376,14 @@ export class HowToBeAHeroRollDialog extends HandlebarsApplicationMixin(foundry.a
    */
   static async _createAbilityChatMessage(item, roll, rollTotal, bonus) {
     // Get ability data - use system.total which includes category modifier
-    const baseTargetValue = item.system.total || item.system.value || 100;
-    const targetValue = baseTargetValue + bonus;
+    const baseTargetValue = item.system.total ?? item.system.value ?? 100;
+    const targetValue = Number(baseTargetValue) + Number(bonus);
     const baseValue = item.system.value || 0;
     const skillSet = item.system.skillSet || "action";
     
-    // Calculate thresholds (like in dice.mjs)
-    const criticalThreshold = Math.floor(targetValue * 0.1);
-    const fumbleThreshold = Math.ceil(100 - (100 - targetValue) * 0.1);
     
     // Determine the result with the system's existing critical thresholds.
-    const outcome = classifyAbilityOutcome(rollTotal, targetValue);
+    const outcome = classifyAbilityOutcome(rollTotal, targetValue, { isSkillSet: item.isSkillSet, formula: roll.formula ?? item.system.formula });
     
     // Define header icons and titles based on skill set
     const headerConfig = {
@@ -484,16 +496,13 @@ export class HowToBeAHeroRollDialog extends HandlebarsApplicationMixin(foundry.a
    */
   static async _createParryChatMessage(item, roll, rollTotal, bonus) {
     // Get ability data (same as ability chat message) - use system.total which includes category modifier
-    const baseTargetValue = item.system.total || item.system.value || 50;
-    const targetValue = baseTargetValue + bonus;
-    const baseValue = item.system.value || 50;
+    const baseTargetValue = item.system.total ?? item.system.value ?? 50;
+    const targetValue = Number(baseTargetValue) + Number(bonus);
+    const baseValue = item.system.value ?? 50;
     
-    // Calculate thresholds
-    const criticalThreshold = Math.floor(targetValue * 0.1);
-    const fumbleThreshold = Math.ceil(100 - (100 - targetValue) * 0.1);
     
     // Determine the result with the system's existing critical thresholds.
-    const outcome = classifyAbilityOutcome(rollTotal, targetValue);
+    const outcome = classifyAbilityOutcome(rollTotal, targetValue, { isSkillSet: item.isSkillSet, formula: roll.formula ?? item.system.formula });
     
     // Parry-specific styling
     const parryIcon = '<i class="fas fa-shield-alt" style="color: #4169E1;"></i>';
