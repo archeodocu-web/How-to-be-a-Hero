@@ -58,6 +58,11 @@ The original developer is github.com/GrafSchwarz i couldnt wait on the next rele
 <img width="1562" height="250" alt="WhatsApp Image 2026-11-29 at 17 30 17" src="https://github.com/user-attachments/assets/90e3a735-691e-4aad-9a8e-029e3ea300cd" />
 <img width="1543" height="832" alt="WhatsApp Image 2026-11-29 1at 17 30 17" src="https://github.com/user-attachments/assets/082fada4-bb07-4224-8316-62e9376f5c52" />
 
+2.0 Beta
+
+<img width="1600" height="669" alt="grafik" src="https://github.com/user-attachments/assets/5ce51d46-703c-4f5c-9d3c-e8eb24118039" />
+
+
 
 
 
