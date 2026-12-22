@@ -6,6 +6,7 @@ Wichtig!!!!!!!!!!!!!!!!!!!! Entpackt die UI Zip im Ordner selber diese nervigen 
 
 📖 **Learn More:** [Official Wiki](https://howtobeahero.de/index.php/Hauptseite/en)  
 
+📖 **Learn More:** https://drive.google.com/file/d/1oOKywB-uNCwPOV2EOOPB8Jhm1xjtD5jv/view?usp=drive_link Morriton Manor Story Fan recreated
 ---
 
 ## Installation in FoundryVTT  
